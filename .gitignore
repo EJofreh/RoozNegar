@@ -1,0 +1,22 @@
+# Secrets and signing keys (never commit)
+*.keystore
+*.jks
+*.p12
+.env
+.env.*
+android/keystore.properties
+android/*.keystore
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.gradle/
+*.iml
+
+# Local data and logs
+*.sqlite
+*.sqlite-journal
+*.log
+.DS_Store
+Thumbs.db

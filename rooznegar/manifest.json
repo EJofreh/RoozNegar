@@ -1,0 +1,28 @@
+{
+  "name": "روزنگار",
+  "short_name": "روزنگار",
+  "description": "اپلیکیشن مدیریت زمان، وظایف و پروژه‌ها | طراحی و توسعه: ابراهیم غلامزاده جفره",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/index.html",
+  "scope": "./",
+  "orientation": "portrait-primary"
+}
