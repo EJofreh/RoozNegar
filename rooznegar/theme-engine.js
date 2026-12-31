@@ -71,6 +71,8 @@
   var CARD_STYLES = ['elevated', 'flat', 'outlined', 'glass'];
   var BUTTON_STYLES = ['rounded', 'pill', 'sharp'];
   var SIDEBAR_STYLES = ['solid', 'translucent', 'floating', 'minimal'];
+  var GLASS_LEVELS = ['off', 'low', 'medium', 'high'];
+  var GLASS_PRESETS = { low: { blur: 10, saturate: 130, alphaShift: 0.10 }, medium: { blur: 18, saturate: 160, alphaShift: 0 }, high: { blur: 28, saturate: 190, alphaShift: -0.10 } };
   var DENSITIES = ['compact', 'comfortable', 'spacious'];
   var ANIMATIONS = ['none', 'subtle', 'normal', 'rich'];
   var MODES = ['light', 'dark', 'system'];
@@ -541,7 +543,8 @@
       darkThemeId: DEFAULT_DARK,
       overrides: {},
       customThemes: [],
-      appearance: { density: 'comfortable', animation: 'normal' }
+      appearance: { density: 'comfortable', animation: 'normal' },
+      glass: { level: 'medium', tint: null, alpha: 0.72, badgeTint: null, badgeAlpha: 0.92 }
     };
   }
 
@@ -740,6 +743,14 @@
       cfg.appearance.density = DENSITIES.indexOf(input.appearance.density) !== -1 ? input.appearance.density : def.appearance.density;
       cfg.appearance.animation = ANIMATIONS.indexOf(input.appearance.animation) !== -1 ? input.appearance.animation : def.appearance.animation;
     }
+    if (input.glass && typeof input.glass === 'object' && !Array.isArray(input.glass)) {
+      var g = input.glass;
+      cfg.glass.level = GLASS_LEVELS.indexOf(g.level) !== -1 ? g.level : def.glass.level;
+      cfg.glass.tint = parseColor(g.tint) || null;
+      cfg.glass.badgeTint = parseColor(g.badgeTint) || null;
+      if (g.alpha !== undefined && g.alpha !== null && isFinite(Number(g.alpha))) cfg.glass.alpha = Math.round(clamp(Number(g.alpha), 0.30, 0.96) * 100) / 100;
+      if (g.badgeAlpha !== undefined && g.badgeAlpha !== null && isFinite(Number(g.badgeAlpha))) cfg.glass.badgeAlpha = Math.round(clamp(Number(g.badgeAlpha), 0.35, 1) * 100) / 100;
+    }
     return cfg;
   }
 
@@ -864,7 +875,10 @@
     '--primary', '--primary-soft', '--primary-strong', '--on-primary',
     '--secondary', '--secondary-soft', '--on-secondary',
     '--accent', '--accent-soft', '--on-accent',
-    '--bg', '--surface', '--surface-2', '--surface-glass', '--border-glass',
+    '--bg', '--surface', '--surface-2', '--surface-glass', '--surface-glass-2', '--border-glass',
+    '--glass-blur', '--glass-saturate', '--glass-highlight', '--glass-edge', '--glass-shadow',
+    '--badge-bg', '--badge-text', '--badge-ring',
+    '--ambient-1', '--ambient-2', '--ambient-3',
     '--text', '--muted', '--border', '--border-strong',
     '--button', '--button-text', '--button-hover',
     '--sidebar', '--sidebar-text',
@@ -887,6 +901,17 @@
     var buttonRadius = buttonStyle === 'pill' ? 999 : (buttonStyle === 'sharp' ? Math.min(baseRadius, 4) : baseRadius);
     var shadowRgb = dark ? '0,0,0' : '15,23,42';
     var anim = { none: '0s', subtle: '0.14s', normal: '0.22s', rich: '0.38s' }[(config.appearance && config.appearance.animation) || 'normal'] || '0.22s';
+    var glassCfg = (config && config.glass) || { level: 'medium', tint: null, alpha: 0.72, badgeTint: null, badgeAlpha: 0.92 };
+    var glassLevel = GLASS_LEVELS.indexOf(glassCfg.level) !== -1 ? glassCfg.level : 'medium';
+    var gp = GLASS_PRESETS[glassLevel] || GLASS_PRESETS.medium;
+    var glassOn = glassLevel !== 'off';
+    var glassBaseAlpha = clamp(Number(glassCfg.alpha) || 0.72, 0.30, 0.96);
+    var glassAlpha = clamp(glassBaseAlpha + (glassOn ? gp.alphaShift : 0) + (dark ? 0.06 : 0), 0.28, 0.97);
+    var glassBase = glassCfg.tint || c.surface;
+    var glassBase2 = glassCfg.tint ? mix(glassCfg.tint, c.surface2, 0.40) : c.surface2;
+    var badgeBase = glassCfg.badgeTint || c.primary;
+    var badgeAlpha = clamp(Number(glassCfg.badgeAlpha) || 0.92, 0.35, 1);
+    var badgeBlend = mix(badgeBase, c.surface, 1 - badgeAlpha);
 
     function shadow(alpha) {
       if (intensity <= 0.01) return 'none';
@@ -908,8 +933,20 @@
       '--bg': c.bg,
       '--surface': c.surface,
       '--surface-2': c.surface2,
-      '--surface-glass': rgba(c.surface, dark ? 0.78 : 0.74),
-      '--border-glass': rgba(c.border, 0.85),
+      '--surface-glass': glassOn ? rgba(glassBase, glassAlpha) : c.surface,
+      '--surface-glass-2': glassOn ? rgba(glassBase2, clamp(glassAlpha - 0.06, 0.22, 0.98)) : c.surface2,
+      '--border-glass': rgba(glassCfg.tint ? mix(c.border, glassCfg.tint, 0.25) : c.border, 0.80),
+      '--glass-blur': gp.blur + 'px',
+      '--glass-saturate': gp.saturate + '%',
+      '--glass-highlight': dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.60)',
+      '--glass-edge': dark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.55)',
+      '--glass-shadow': shadow(0.09),
+      '--badge-bg': rgba(badgeBase, badgeAlpha),
+      '--badge-text': pickOnColor(badgeBlend),
+      '--badge-ring': rgba(badgeBase, clamp(badgeAlpha + 0.06, 0, 1)),
+      '--ambient-1': rgba(c.primary, dark ? 0.30 : 0.18),
+      '--ambient-2': rgba(c.accent, dark ? 0.16 : 0.11),
+      '--ambient-3': rgba(c.secondary, dark ? 0.26 : 0.16),
       '--text': c.text,
       '--muted': c.muted,
       '--border': c.border,
@@ -1006,7 +1043,8 @@
         'data-button-style': res.theme.components.buttonStyle,
         'data-sidebar-style': res.theme.components.sidebarStyle,
         'data-density': cfg.appearance.density,
-        'data-animation': cfg.appearance.animation
+        'data-animation': cfg.appearance.animation,
+        'data-glass': (cfg.glass && GLASS_LEVELS.indexOf(cfg.glass.level) !== -1) ? cfg.glass.level : 'medium'
       };
       var vars = computeVars(res.theme, cfg, res.mode);
       applyDomVars(vars, attrs, { themeId: res.themeId, mode: res.mode, bg: res.theme.colors.bg });
@@ -1030,7 +1068,7 @@
         vars[k] = v;
       });
       var attrs = {};
-      var allowedAttrs = { 'data-card-style': CARD_STYLES, 'data-button-style': BUTTON_STYLES, 'data-sidebar-style': SIDEBAR_STYLES, 'data-density': DENSITIES, 'data-animation': ANIMATIONS };
+      var allowedAttrs = { 'data-card-style': CARD_STYLES, 'data-button-style': BUTTON_STYLES, 'data-sidebar-style': SIDEBAR_STYLES, 'data-density': DENSITIES, 'data-animation': ANIMATIONS, 'data-glass': GLASS_LEVELS };
       Object.keys(allowedAttrs).forEach(function (k) {
         if (obj.attrs && allowedAttrs[k].indexOf(obj.attrs[k]) !== -1) attrs[k] = obj.attrs[k];
       });
@@ -1097,6 +1135,7 @@
     CARD_STYLES: CARD_STYLES,
     BUTTON_STYLES: BUTTON_STYLES,
     SIDEBAR_STYLES: SIDEBAR_STYLES,
+    GLASS_LEVELS: GLASS_LEVELS,
     DENSITIES: DENSITIES,
     ANIMATIONS: ANIMATIONS,
     MODES: MODES,

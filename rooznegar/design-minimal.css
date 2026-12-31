@@ -1,0 +1,36 @@
+/* روزنگار — طراحی مدرن و مینیمال (پوستهٔ رویی) */
+:root {
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-btn: 12px;
+  --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.05);
+  --shadow-soft: 0 6px 20px rgba(15, 23, 42, 0.035);
+  --shadow-strong: 0 14px 36px rgba(15, 23, 42, 0.12);
+  --glass-blur: 14px;
+  --glass-saturate: 140%;
+  --anim-duration: 0.18s;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { line-height: 1.7; -webkit-font-smoothing: antialiased; }
+.app-shell { padding: 14px 16px 26px; max-width: 1120px; }
+.card { border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.modal-box { border-radius: 20px; box-shadow: var(--shadow-strong); }
+.hero-today { border-radius: var(--radius-card); }
+.btn-primary, .btn-soft { min-height: 40px; border-radius: var(--radius-btn); }
+.input-base, select.input-base { min-height: 42px; border-radius: var(--radius-control); }
+textarea.input-base { min-height: 90px; }
+.bottom-nav { border-radius: 22px; box-shadow: var(--shadow-strong); }
+.nav-item { min-height: 48px; border-radius: 16px; }
+.fab-btn { width: 54px; height: 54px; border-radius: 50%; box-shadow: var(--shadow-strong); }
+.empty-state { border-radius: var(--radius-card); padding: 28px 18px; }
+.empty-icon { width: 52px; height: 52px; border-radius: 16px; }
+.task-card, .proj-card { border-radius: var(--radius-card); }
+.kpi-card { border-radius: var(--radius-card); min-height: 6.2em; }
+.app-header { border-radius: 18px; }
+@media (max-width: 640px) {
+  .app-shell { padding: 10px 12px 22px; }
+  .modal-box { border-radius: 20px 20px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

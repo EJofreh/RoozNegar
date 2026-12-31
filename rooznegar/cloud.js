@@ -4,7 +4,11 @@
   'use strict';
   var configuredBase = (typeof window.RUZNEGAR_API_BASE === 'string') ? window.RUZNEGAR_API_BASE : '';
   var API_BASE = configuredBase.replace(/\/$/, '');
-  var state = { available: false, health: null, lastHealthAt: 0, lastError: '' };
+  // In APK (file://) with no configured server, stay fully offline and make no network requests.
+  // When served over http(s) (same origin), the API is available even without an explicit base.
+  var isFileOrigin = (typeof location !== 'undefined' && String(location.protocol || '').toLowerCase() === 'file:');
+  var SERVER_ENABLED = API_BASE.length > 0 || !isFileOrigin;
+  var state = { available: false, health: null, lastHealthAt: 0, lastError: SERVER_ENABLED ? '' : 'disabled' };
   var healthPromise = null;
 
   function apiUrl(path) { return API_BASE + path; }
@@ -45,6 +49,7 @@
   }
 
   async function refreshHealth(force) {
+    if (!SERVER_ENABLED) return null;
     if (!force && state.lastHealthAt && Date.now() - state.lastHealthAt < 15000) return state.health;
     if (healthPromise) return healthPromise;
     healthPromise = (async function () {
@@ -74,6 +79,7 @@
       available: state.available,
       health: state.health,
       lastError: state.lastError,
+      serverEnabled: SERVER_ENABLED,
       apiBase: API_BASE,
       aiConfigured: !!(state.available && state.health && state.health.aiConfigured)
     };

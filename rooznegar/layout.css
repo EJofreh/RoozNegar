@@ -1,0 +1,271 @@
+/* Layout modes for browser (web) and Android WebView. Visual only.
+ * html[data-shell="web"]    -> opened in a normal browser / PWA
+ * html[data-shell="webview"] -> opened inside the Android app WebView
+ * Theme tokens, features and data are not touched here.
+ */
+
+/* ============================================================
+   VIEW 1: WEBVIEW (Android app) — compact, app-like, edge to edge
+   ============================================================ */
+html[data-shell="webview"] {
+  overscroll-behavior: none;
+}
+html[data-shell="webview"] body {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 6px));
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior-y: contain;
+}
+html[data-shell="webview"] input,
+html[data-shell="webview"] textarea,
+html[data-shell="webview"] select,
+html[data-shell="webview"] [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-shell="webview"] .app-shell {
+  max-width: 100%;
+  padding: 8px 10px 18px;
+}
+html[data-shell="webview"] .app-header {
+  top: 4px;
+  margin-bottom: 10px;
+  padding: 8px 10px 7px;
+}
+html[data-shell="webview"] .status-strip {
+  margin-top: 6px;
+  padding-top: 6px;
+}
+html[data-shell="webview"] .bottom-nav {
+  left: 8px;
+  right: 8px;
+  bottom: max(6px, env(safe-area-inset-bottom, 6px));
+  padding: 4px 5px;
+  border-radius: 22px;
+}
+html[data-shell="webview"] .nav-item {
+  min-height: 46px;
+  padding: 5px 2px;
+  font-size: 10px;
+  border-radius: 16px;
+}
+html[data-shell="webview"] .nav-item svg {
+  width: 20px;
+  height: 20px;
+}
+html[data-shell="webview"] .fab-btn {
+  left: 14px;
+  bottom: 88px;
+  width: 52px;
+  height: 52px;
+}
+html[data-shell="webview"] .app-shell > footer {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+/* Instant taps and lighter motion in the app shell. */
+html[data-shell="webview"] button,
+html[data-shell="webview"] a,
+html[data-shell="webview"] [role="button"],
+html[data-shell="webview"] .nav-item {
+  touch-action: manipulation;
+}
+html[data-shell="webview"] #mainView > * {
+  animation: none !important;
+}
+html[data-shell="webview"] .nav-indicator {
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), width .22s cubic-bezier(.2, .8, .2, 1), opacity .16s;
+}
+
+/* Modals present as bottom sheets in the app, with a grab handle. */
+html[data-shell="webview"] .modal-backdrop {
+  align-items: flex-end;
+  padding: 0;
+}
+html[data-shell="webview"] .modal-backdrop.open .modal-box {
+  width: 100%;
+  max-width: 100%;
+  max-height: 92vh;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -18px 50px rgba(15, 23, 42, .30), inset 0 1px 0 var(--glass-highlight);
+  transition: transform .2s ease;
+  will-change: transform;
+}
+html[data-shell="webview"] .modal-backdrop.open .modal-box::before {
+  content: '';
+  display: block;
+  width: 42px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  opacity: .55;
+  margin: -8px auto 12px;
+  flex: none;
+}
+html[data-shell="webview"] .modal-box.rz-dragging {
+  transition: none !important;
+}
+html[data-shell="webview"] #authScreen,
+html[data-shell="webview"] #pinOverlay {
+  align-items: center;
+  padding: 16px;
+}
+html[data-shell="webview"] #authScreen.open .modal-box,
+html[data-shell="webview"] #pinOverlay.open .modal-box {
+  width: auto;
+  border-radius: 22px;
+  padding-bottom: 20px;
+  transition: none;
+}
+html[data-shell="webview"] #authScreen.open .modal-box::before,
+html[data-shell="webview"] #pinOverlay.open .modal-box::before {
+  display: none;
+}
+html[data-shell="webview"] #quickCaptureModal.open .modal-box {
+  max-height: 88vh;
+}
+
+/* Bottom navigation folds away while scrolling down and returns on scroll up. */
+html[data-shell="webview"] .bottom-nav {
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .2s, background-color var(--anim-duration), border-color var(--anim-duration), box-shadow var(--anim-duration);
+}
+html[data-shell="webview"] .bottom-nav.rz-nav-hidden {
+  transform: translateY(135%);
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-shell="webview"] .fab-btn {
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .2s, background-color var(--anim-duration);
+}
+html[data-shell="webview"] body.rz-nav-hidden .fab-btn {
+  transform: translateY(80px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================
+   VIEW 2: WEB (browser / PWA)
+   ============================================================ */
+html[data-shell="web"] {
+  scroll-behavior: smooth;
+}
+html[data-shell="web"] body {
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 6px));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+html[data-shell="web"] .app-shell {
+  max-width: 1080px;
+  padding: 18px 16px 34px;
+}
+html[data-shell="web"] .task-card:hover {
+  transform: translateY(-1px);
+}
+html[data-shell="web"] .proj-card:hover {
+  box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--hero-chip-border);
+}
+html[data-shell="web"] .nav-item:hover {
+  opacity: 1;
+}
+html[data-shell="web"] .fab-btn:hover {
+  transform: scale(1.06);
+}
+html[data-shell="web"] .btn-primary:hover,
+html[data-shell="web"] .btn-soft:hover {
+  filter: brightness(0.97);
+}
+
+/* Browser polish: soft color bar on top and deeper card shadows.
+   Colors come from the active theme tokens, so themes stay unchanged. */
+html[data-shell="web"] body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 45%, var(--accent) 100%);
+  opacity: 0.85;
+  box-shadow: 0 2px 10px var(--primary-soft);
+}
+html[data-shell="web"] .card,
+html[data-shell="web"] .hero-today {
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 var(--glass-highlight);
+}
+html[data-shell="web"] .card:hover {
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12), 0 3px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 var(--glass-highlight);
+}
+html[data-shell="web"] .app-header {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 1px 0 var(--glass-highlight);
+}
+@media print {
+  html[data-shell="web"] body::after { display: none; }
+}
+
+/* Small browser windows: keep the mobile layout, only tidy the spacing. */
+@media (max-width: 640px) {
+  html[data-shell="web"] .app-shell {
+    padding: 12px 12px 26px;
+  }
+}
+
+/* Wide browser window: navigation moves to a fixed side rail on the right
+   and the content stays centered and comfortable to read. */
+@media (min-width: 1000px) {
+  html[data-shell="web"] body {
+    padding-right: 124px;
+    padding-bottom: 0;
+  }
+  html[data-shell="web"] .app-shell {
+    max-width: 1040px;
+    padding: 24px 24px 44px;
+  }
+  html[data-shell="web"] .app-header {
+    top: 10px;
+  }
+  html[data-shell="web"] .bottom-nav {
+    top: 18px;
+    bottom: 18px;
+    right: 16px;
+    left: auto;
+    width: 96px;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 6px;
+    padding: 12px 8px;
+    border-radius: 26px;
+    border: 1px solid var(--border-glass, var(--border));
+    box-shadow: var(--shadow-strong), inset 0 1px 0 var(--glass-highlight);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html[data-shell="web"] .nav-item {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 4px;
+    border-radius: 18px;
+    gap: 4px;
+    font-size: 11px;
+    white-space: normal;
+  }
+  html[data-shell="web"] .nav-item.active {
+    background: var(--primary-soft);
+  }
+  html[data-shell="web"] .nav-indicator {
+    display: none;
+  }
+  html[data-shell="web"] .fab-btn {
+    left: 28px;
+    bottom: 28px;
+    width: 58px;
+    height: 58px;
+  }
+}

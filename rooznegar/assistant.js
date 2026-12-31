@@ -508,7 +508,7 @@
     var C = window.RuznegarCloud;
     if (!C || !(currentSession && currentSession.authMode === 'server')) return null;
     var status = C.getStatus();
-    if (!status.available || !status.aiConfigured) return null;
+    if (status.serverEnabled === false || !status.available || !status.aiConfigured) return null;
     var promptMap = {
       daily_plan: 'بر اساس خلاصه برنامه، یک برنامه بهینه برای امروز بچین. حداکثر ۵ مورد.',
       overdue: 'وظایف عقب‌افتاده را تحلیل کن و بگو کدام‌ها را امروز یا فردا انجام دهیم.',
@@ -559,8 +559,9 @@
     else if (mode === 'report') setResult(localReport());
     else {
       // General question without AI: give a grounded local summary plus a hint.
-      var st = window.RuznegarCloud ? window.RuznegarCloud.getStatus() : { available: false, aiConfigured: false };
-      var hint = st.available && !st.aiConfigured ? '\n\nℹ️ کلید هوش مصنوعی روی سرور تنظیم نشده است؛ تحلیل محلی فعال است.' : (!st.available ? '\n\nℹ️ سرور در دسترس نیست؛ حالت آفلاین فعال است.' : '\n\nℹ️ برای پرسش آزاد، با حساب سرور وارد شوید.');
+      var st = window.RuznegarCloud ? window.RuznegarCloud.getStatus() : { available: false, aiConfigured: false, serverEnabled: false };
+      var offline = st.serverEnabled === false || !st.available;
+      var hint = offline ? '\n\nℹ️ حالت آفلاین فعال است؛ تحلیل محلی روی همین دستگاه انجام شد.' : (st.available && !st.aiConfigured ? '\n\nℹ️ کلید هوش مصنوعی روی سرور تنظیم نشده است؛ تحلیل محلی فعال است.' : '\n\nℹ️ برای پرسش آزاد، با حساب سرور وارد شوید.');
       setResult(localReport() + hint);
     }
   };
@@ -568,18 +569,18 @@
   function renderAIAssistant() {
     var box = document.getElementById('tasksSubContainer');
     if (!box) return;
-    var st = (window.RuznegarCloud && window.RuznegarCloud.getStatus) ? window.RuznegarCloud.getStatus() : { available: false, aiConfigured: false };
+    var st = (window.RuznegarCloud && window.RuznegarCloud.getStatus) ? window.RuznegarCloud.getStatus() : { available: false, aiConfigured: false, serverEnabled: false };
     var serverMode = !!(typeof currentSession !== 'undefined' && currentSession && currentSession.authMode === 'server');
-    var aiLine = st.available && st.aiConfigured
+    var aiLine = st.serverEnabled === false ? 'حالت هوشمند آفلاین (تحلیل محلی، بدون ارسال داده به بیرون)' : (st.available && st.aiConfigured
       ? (serverMode ? 'متصل به هوش مصنوعی از طریق سرور امن ✅' : 'سرور آماده است؛ برای AI با حساب سرور وارد شوید')
-      : (st.available ? 'سرور متصل است؛ کلید AI روی سرور تنظیم نشده — تحلیل محلی فعال است' : 'حالت هوشمند آفلاین (بدون ارسال داده به بیرون)');
+      : (st.available ? 'سرور متصل است؛ کلید AI روی سرور تنظیم نشده — تحلیل محلی فعال است' : 'حالت هوشمند آفلاین (بدون ارسال داده به بیرون)'));
     var memory = memoryList();
     var ideas = (state.notes || []).filter(function (n) { return n.type === 'idea' && !n.deletedAt && !n.convertedTo; }).slice(0, 6);
     box.innerHTML = `
       <div class="card p-4 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h2 class="font-bold text-sm">دستیار هوشمند برنامه‌ریزی (سرور امن + موتور تحلیلی محلی)</h2>
+            <h2 class="font-bold text-sm">دستیار هوشمند برنامه‌ریزی (تحلیل محلی آفلاین)</h2>
             <p class="text-xs" style="color:var(--muted)">مدل: ${esc(state.settings.openRouterModel)} • ${aiLine}</p>
           </div>
           <button onclick="switchTab('profile')" class="btn-soft text-xs">تنظیمات مدل AI</button>
@@ -598,7 +599,7 @@
           <input id="aiPromptInput" class="input-base text-xs" placeholder="مثلاً: فردا ساعت ۱۰ جلسه با تیم فنی بذار ۱ ساعته و فوری...">
           <button id="aiSendBtn" class="btn-primary text-xs whitespace-nowrap">تحلیل / پیش‌نویس</button>
         </div>
-        <div class="text-[10px]" style="color:var(--muted)">دستیار هیچ کاری را بدون تأیید شما انجام نمی‌دهد. با کلیک روی تحلیل‌های هوشمند، خلاصه برنامه به سرور ارسال می‌شود؛ در حالت آفلاین هیچ داده‌ای خارج نمی‌شود.</div>
+        <div class="text-[10px]" style="color:var(--muted)">دستیار هیچ کاری را بدون تأیید شما انجام نمی‌دهد. همه تحلیل‌ها روی همین دستگاه و بدون اینترنت انجام می‌شود و هیچ داده‌ای خارج نمی‌شود.</div>
 
         <div id="aiDraftBox" class="hidden surface-2 p-3 rounded-xl border-2" style="border-color:var(--primary)"></div>
 
